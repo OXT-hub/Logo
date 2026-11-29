@@ -51,8 +51,8 @@
     loop
     playsinline
     preload="auto">
-    <source src="OXT%20Title%20Signature%20BW.mp4" type="video/mp4" />
-    <source src="OXT%20Title%20Signature%20BW.webm" type="video/webm" />
+    <source src="OXT%20Malta%20Title.mp4" type="video/mp4" />
+    <source src="OXT%20Malta%20Title.webm" type="video/webm" />
   </video>
   <canvas id="stage"></canvas>
   <a id="secret" href="https://www.ohextee.com/" tabindex="-1" aria-label="ohextee"></a>
@@ -100,7 +100,7 @@
       // the signature. The X itself covers about 3% of the screen. Its position is worked
       // out from where the signature lands, so it follows every screen size.
       var secret = document.getElementById('secret');
-      var SIG = { left: 565, top: 126 }; // signature's top-left in the 1920x1080 frame
+      var SIG = { left: 589, top: 118 }; // signature's top-left in the 1920x1012 frame
       var ARM = 0.12;  // how far each arm of the X reaches along the box edge (share of box width)
       var XFILL = 4 * ARM - 4 * ARM * ARM; // share of the box the X covers
       var X = ARM * 100, L = 50 - X, H = 50 + X, R = 100 - X;
@@ -110,7 +110,7 @@
       secret.style.webkitClipPath = shape;
       function placeSecret() {
         var cw = canvas.clientWidth, ch = canvas.clientHeight;
-        var vw = video.videoWidth || 1920, vh = video.videoHeight || 1080;
+        var vw = video.videoWidth || 1920, vh = video.videoHeight || 1012;
         var scale = cw >= ch ? Math.min(cw / vw, ch / vh) : Math.min(1.85 * cw / vw, ch / vh);
         var sigLeft = (cw - vw * scale) / 2 + SIG.left * scale;
         var sigTop = (ch - vh * scale) / 2 + SIG.top * scale;
@@ -131,10 +131,10 @@
       // from where the signature lands, so it follows every screen size and
       // never touches the signature.
       var door = document.getElementById('door');
-      var SIG_END = { right: 1355, bottom: 953 }; // signature's bottom-right in the 1920x1080 frame
+      var SIG_END = { right: 1330, bottom: 893 }; // signature's bottom-right in the 1920x1012 frame
       function placeDoor() {
         var cw = canvas.clientWidth, ch = canvas.clientHeight;
-        var vw = video.videoWidth || 1920, vh = video.videoHeight || 1080;
+        var vw = video.videoWidth || 1920, vh = video.videoHeight || 1012;
         var scale = cw >= ch ? Math.min(cw / vw, ch / vh) : Math.min(1.85 * cw / vw, ch / vh);
         var ox = (cw - vw * scale) / 2, oy = (ch - vh * scale) / 2;
         var sL = Math.max(0, ox + SIG.left * scale), sT = Math.max(0, oy + SIG.top * scale);
@@ -202,6 +202,37 @@
       if (window.visualViewport) window.visualViewport.addEventListener('resize', refit);
       video.addEventListener('loadeddata', function () { draw(); placeSecret(); placeDoor(); });
       loop();
+    })();
+    // Sound: try to start with sound. Browsers often refuse that until the
+    // visitor has interacted with the page, so if it is refused the video
+    // keeps playing silently and the sound comes in on the first click, tap
+    // or keypress anywhere.
+    (function () {
+      var video = document.getElementById('signature');
+      var events = ['pointerdown', 'touchend', 'click', 'keydown'];
+      function stop() {
+        events.forEach(function (t) { document.removeEventListener(t, unmute, true); });
+      }
+      function playWithSound(onRefused) {
+        video.muted = false;
+        var p = video.play();
+        if (p && p.then) {
+          p.then(stop, onRefused);
+        } else if (!video.paused) {
+          stop();
+        }
+      }
+      function playSilently() {
+        video.muted = true;
+        var p = video.play();
+        if (p && p.catch) p.catch(function () {});
+      }
+      function unmute() {
+        if (!video.muted && !video.paused) { stop(); return; }
+        playWithSound(playSilently);
+      }
+      events.forEach(function (t) { document.addEventListener(t, unmute, true); });
+      playWithSound(playSilently);
     })();
   </script>
 </body>
