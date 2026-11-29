@@ -59,9 +59,8 @@
   <a id="door" href="tiles.html" tabindex="-1" aria-label="tiles"></a>
   <label id="haptic" aria-hidden="true"><input type="checkbox" switch tabindex="-1" /></label>
   <script>
-    // Every frame, paint the whole screen from the video itself: the edges are
-    // filled by stretching the frame's corner pixels, then the frame is drawn on
-    // top. Edges and video come from the same frame, so the fade always matches.
+    // Every frame, paint the whole screen black, then draw the video frame on
+    // top. Whatever the frame doesn't cover stays solid black.
     (function () {
       var video = document.getElementById('signature');
       var canvas = document.getElementById('stage');
@@ -83,7 +82,8 @@
         var scale = W >= H ? Math.min(W / vw, H / vh) : Math.min(1.85 * W / vw, H / vh);
         var dw = vw * scale, dh = vh * scale;
         var dx = (W - dw) / 2, dy = (H - dh) / 2;
-        ctx.drawImage(video, 0, 0, 4, 4, 0, 0, W, H);
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, W, H);
         ctx.drawImage(video, dx, dy, dw, dh);
       }
 
